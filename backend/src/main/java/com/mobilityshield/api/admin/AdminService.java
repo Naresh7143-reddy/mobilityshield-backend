@@ -257,4 +257,35 @@ public class AdminService {
                 .map(AuditLogResponseDto::from)
                 .collect(Collectors.toList());
     }
+
+    public Map<String, Object> resetNonAdminData() {
+        String adminUid = securityContextService.getCurrentUid();
+        int deletedUsers = 0;
+        int deletedDevices = 0;
+
+        for (User user : userRepository.findAll()) {
+            boolean isAdmin = "ADMIN".equalsIgnoreCase(user.getRole() != null ? user.getRole().name() : "")
+                    || (user.getEmail() != null && user.getEmail().toLowerCase().contains("admin"));
+            if (!isAdmin) {
+                userRepository.deleteById(user.getUid());
+                deletedUsers++;
+            }
+        }
+
+        for (Device device : deviceRepository.findAll()) {
+            deviceRepository.deleteById(device.getDeviceId());
+            deletedDevices++;
+        }
+
+        Map<String, Object> summary = new HashMap<>();
+        summary.put("deletedUsers", deletedUsers);
+        summary.put("deletedDevices", deletedDevices);
+        summary.put("adminPreserved", true);
+
+        auditService.recordAction(adminUid, "RESET_NON_ADMIN_DATA", "SYSTEM", "ALL",
+                "Admin purged " + deletedUsers + " non-admin users and " + deletedDevices + " devices", summary);
+
+        log.info("Admin [{}] reset non-admin data: {} users, {} devices deleted", adminUid, deletedUsers, deletedDevices);
+        return summary;
+    }
 }

@@ -110,4 +110,15 @@ public class UserRepository {
             log.error("Failed to update FCM token for user [{}]: {}", uid, e.getMessage());
         }
     }
+
+    public void deleteById(String uid) {
+        try {
+            firestore.collection(Constants.USERS_COLLECTION).document(uid).delete().get();
+            log.info("Deleted user [{}]", uid);
+        } catch (InterruptedException | ExecutionException e) {
+            Thread.currentThread().interrupt();
+            log.error("Failed to delete user [{}]: {}", uid, e.getMessage());
+            throw new RuntimeException("Failed to delete user: " + e.getMessage(), e);
+        }
+    }
 }

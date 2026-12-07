@@ -122,4 +122,10 @@ public class AdminController {
         DevicePolicy updated = policyService.updatePolicy(request, adminUid);
         return ResponseEntity.ok(ApiResponse.success("Policy saved successfully", updated));
     }
+
+    @PostMapping("/reset-data")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> resetNonAdminData() {
+        java.util.Map<String, Object> summary = adminService.resetNonAdminData();
+        return ResponseEntity.ok(ApiResponse.success("All non-admin users and fleet data deleted successfully", summary));
+    }
 }
